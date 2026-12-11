@@ -39,6 +39,33 @@ public static class PlayerSettings
     /// <summary>Every effect drawn in depth in place of the cartridge's pictures: shots, blasts, liquids and particles.</summary>
     public static readonly FlagSetting Effects3D = new("effects_3d", fallback: true);
 
+    /// <summary>
+    /// STEREO 3D's MODE: the game shown to each eye apart, the room's backdrop and mid-ground deeper than its tiles, laid
+    /// out SBS (side by side), TAB (top and bottom) or ANAGLYPH (red-cyan); OFF shows one picture.
+    /// </summary>
+    public static readonly ChoiceSetting Stereo3D = new("stereo_3d", ["OFF", "SBS", "TAB", "ANAGLYPH"]);
+
+    /// <summary>STEREO 3D's DEPTH: how deep the backdrop is shown, from none to its most.</summary>
+    public static readonly LevelSetting StereoDepth = new("stereo_depth", 50, FullLevel, LevelStep);
+
+    /// <summary>STEREO 3D's SWAP EYES: each eye given the other's picture, for a display that takes them the other way round.</summary>
+    public static readonly FlagSetting StereoSwap = new("stereo_swap", fallback: false);
+
+    /// <summary>How far apart the eyes see the backdrop at the most DEPTH, in the game's pixels.</summary>
+    public const float MostStereoSeparation = 6f;
+
+    /// <summary>The stereo look the settings ask for.</summary>
+    public static StereoLook StereoLookOf(LayeredSettings settings) => new(
+        Stereo3D.In(settings) switch
+        {
+            "SBS" => StereoLayout.SideBySide,
+            "TAB" => StereoLayout.TopAndBottom,
+            "ANAGLYPH" => StereoLayout.Anaglyph,
+            _ => StereoLayout.Off,
+        },
+        StereoDepth.Share(settings) * MostStereoSeparation,
+        StereoSwap.In(settings));
+
     /// <summary>Whether the effects are drawn in depth: 3D EFFECTS on, and the lights on too, which light them (#4517).</summary>
     public static bool InDepth(LayeredSettings settings) => Lights.In(settings) && Effects3D.In(settings);
 

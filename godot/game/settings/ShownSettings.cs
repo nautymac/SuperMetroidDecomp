@@ -77,6 +77,7 @@ public sealed class ShownSettings : ISessionService
         session.Light.Switch(Look.Lighting, PlayerSettings.Lights.In(settings));
         session.Light.Switch(Look.InDepth, PlayerSettings.InDepth(settings));
         session.Light.Darkness = PlayerSettings.DarknessShare(settings);
+        session.Stereo = PlayerSettings.StereoLookOf(settings);
         Input.IgnoreJoypadOnUnfocusedApplication = !PlayerSettings.BackgroundInput.In(settings);
         session.Options.Stick = PlayerSettings.StickReading(settings);
         string? sprite = PlayerSettings.Sprite.In(settings);

@@ -33,6 +33,28 @@ public sealed class PlayerSettingsChecks
     }
 
     [Check]
+    public void StereoIsOffByDefaultAndItsModeDepthAndSwapMakeTheLook()
+    {
+        var layer = new Dictionary<string, string>();
+        var settings = new LayeredSettings(layer);
+        Expect.Equal(new StereoLook(StereoLayout.Off, PlayerSettings.MostStereoSeparation / 2, false), PlayerSettings.StereoLookOf(settings));
+        Expect.False(PlayerSettings.StereoLookOf(settings).IsOn, "stereo is on with nothing set");
+
+        (string Mode, StereoLayout Layout)[] modes = [("SBS", StereoLayout.SideBySide), ("TAB", StereoLayout.TopAndBottom), ("ANAGLYPH", StereoLayout.Anaglyph)];
+        foreach ((string mode, StereoLayout layout) in modes)
+        {
+            PlayerSettings.Stereo3D.Set(layer, mode);
+            Expect.Equal(layout, PlayerSettings.StereoLookOf(settings).Layout);
+        }
+
+        PlayerSettings.StereoDepth.Set(layer, PlayerSettings.FullLevel);
+        PlayerSettings.StereoSwap.Set(layer, true);
+        Expect.Equal(new StereoLook(StereoLayout.Anaglyph, PlayerSettings.MostStereoSeparation, true), PlayerSettings.StereoLookOf(settings));
+        PlayerSettings.StereoDepth.Set(layer, 0);
+        Expect.Equal(0f, PlayerSettings.StereoLookOf(settings).Separation);
+    }
+
+    [Check]
     public void ALevelIsKeptBetweenNoneAndTheMost()
     {
         var layer = new Dictionary<string, string>();

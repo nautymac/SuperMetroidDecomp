@@ -283,6 +283,7 @@ public partial class OptionsMenuMode : GameMode
                 Toggle("3D EFFECTS", () => !LightsOff() && PlayerSettings.Effects3D.In(settings), on => PlayerSettings.Effects3D.Set(_writes, on)) with { Locked = LightsOff, Blasts = true, Sub = true },
                 new("FILTER", () => PlayerSettings.Filter.In(settings) is null ? "OFF" : "ON", Opens: "FILTER"),
                 .. WindowRows(),
+                new("STEREO 3D", () => PlayerSettings.Stereo3D.In(settings), Opens: "STEREO 3D"),
                 new("SPRITES", () => "", Opens: "SPRITES"),
             ], Previews: true),
             new("CONTROLS",
@@ -371,6 +372,12 @@ public partial class OptionsMenuMode : GameMode
                 new("PRESET", () => Fitted(PlayerSettings.Filter.In(settings) is { } preset ? FilterPresets.NameOf(preset) : "OFF"),
                     by => StepPreset(presets.Value, by)),
                 new("STATUS", FilterStatus),
+            ], Within: "GRAPHICS", Values: FilterValueX),
+            new("STEREO 3D",
+            [
+                new("MODE", () => PlayerSettings.Stereo3D.In(settings), by => PlayerSettings.Stereo3D.Step(settings, _writes, by)),
+                Level("DEPTH", PlayerSettings.StereoDepth),
+                Flag("SWAP EYES", PlayerSettings.StereoSwap),
             ], Within: "GRAPHICS", Values: FilterValueX),
             SpritesPage(),
         ];

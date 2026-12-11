@@ -24,6 +24,13 @@ public sealed class GameSession
     /// Starts a session of <paramref name="definition"/>'s game, showing its modes in <paramref name="host"/> and
     /// loading its assets through <paramref name="content"/>.
     /// </summary>
+    /// <summary>How the game's picture is shown in stereo 3D (<see cref="GamePicture.Stereo"/>).</summary>
+    public StereoLook Stereo
+    {
+        get => _host.Stereo;
+        set => _host.Stereo = value;
+    }
+
     public GameSession(GameDefinition definition, GamePicture host, ContentLibrary content, SaveFile saves, Options options)
     {
         ArgumentNullException.ThrowIfNull(definition);
