@@ -59,7 +59,66 @@ public sealed class PixelFont
         int lineHeight = data.Has("line_height") ? data.Int("line_height") : cell.Y;
         if (lineHeight <= 0)
             throw data.Get("line_height").Problem("must be a positive number of pixels");
+        if (Supplement?.Invoke(cell) is { } more)
+            picture = Supplemented(picture, cell, cells, more.Cells, more.Characters);
         return new PixelFont(file, picture, cell, lineHeight, cells);
+    }
+
+    /// <summary>
+    /// Characters the game adds to every font of a cell's size, beyond the ones its pictures hold: given the size, a
+    /// picture of white cells of that size side by side in one row and the characters they are, in that order; or
+    /// none for a size it adds none to. Each is drawn in the colour of the font it is added to, and a character the
+    /// font has already keeps its own cell. Asked as each font is read.
+    /// </summary>
+    public static Func<Vector2I, (Image Cells, string Characters)?>? Supplement { get; set; }
+
+    /// <summary>
+    /// <paramref name="picture"/> with <paramref name="more"/>'s cells laid after its own, each in the colour the
+    /// picture draws most in, and <paramref name="cells"/> given those of <paramref name="characters"/> it lacks.
+    /// </summary>
+    private static Texture2D Supplemented(Texture2D picture, Vector2I cell, Dictionary<char, int> cells, Image more, string characters)
+    {
+        Image own = picture.GetImage();
+        if (own.IsCompressed())
+            own.Decompress();
+        own.Convert(Image.Format.Rgba8);
+        Color ink = InkOf(own);
+        int first = (own.GetWidth() + cell.X - 1) / cell.X;
+        int count = Math.Min(characters.Length, more.GetWidth() / cell.X);
+        var whole = Image.CreateEmpty((first + count) * cell.X, Math.Max(own.GetHeight(), cell.Y), false, Image.Format.Rgba8);
+        whole.BlitRect(own, new Rect2I(0, 0, own.GetWidth(), own.GetHeight()), Vector2I.Zero);
+        for (int index = 0; index < count; index++)
+        {
+            if (!cells.TryAdd(characters[index], first + index))
+                continue;
+            for (int y = 0; y < cell.Y && y < more.GetHeight(); y++)
+            {
+                for (int x = 0; x < cell.X; x++)
+                {
+                    if (more.GetPixel(index * cell.X + x, y).A > 0.5f)
+                        whole.SetPixel((first + index) * cell.X + x, y, ink);
+                }
+            }
+        }
+
+        return ImageTexture.CreateFromImage(whole);
+    }
+
+    /// <summary>The colour <paramref name="picture"/> draws most of its solid pixels in.</summary>
+    private static Color InkOf(Image picture)
+    {
+        var counts = new Dictionary<Color, int>();
+        for (int y = 0; y < picture.GetHeight(); y++)
+        {
+            for (int x = 0; x < picture.GetWidth(); x++)
+            {
+                Color colour = picture.GetPixel(x, y);
+                if (colour.A > 0.5f)
+                    counts[colour] = counts.GetValueOrDefault(colour) + 1;
+            }
+        }
+
+        return counts.Count == 0 ? Colors.White : counts.MaxBy(count => count.Value).Key;
     }
 
     /// <summary>Whether the font can show <paramref name="character"/>: it has a cell for it, or it is a space.</summary>

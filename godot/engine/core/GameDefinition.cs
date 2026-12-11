@@ -114,6 +114,12 @@ public abstract partial class GameDefinition : Resource
     /// <summary>The language the game's words are in now in <paramref name="session"/>, by the name of its file in the <see cref="TextFolder"/>.</summary>
     public abstract string Language(GameSession session);
 
+    /// <summary>
+    /// The game's words in <paramref name="language"/> as the game itself holds them, read in place of the assets'
+    /// file in the <see cref="TextFolder"/>: a language the cartridge never had. None for a language the assets hold.
+    /// </summary>
+    public virtual Content.DataNode? OwnText(string language) => null;
+
     /// <summary>The data file, within the assets tree, of the font the game's words are drawn in; empty for a game that draws no words.</summary>
     [Export]
     public string FontFile { get; set; } = "";

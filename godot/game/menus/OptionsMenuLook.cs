@@ -43,6 +43,30 @@ public static class OptionsMenuLook
     private static readonly LabelSettings LargeLettering = GD.Load<LabelSettings>("res://game/menus/lettering_large.tres");
     private static readonly LabelSettings SmallLettering = GD.Load<LabelSettings>("res://game/menus/lettering_small.tres");
 
+    /// <summary>Both letterings draw the characters the cartridge's lack, Korean's among them, in Galmuri Mono 7.</summary>
+    static OptionsMenuLook()
+    {
+        Korean.Letter(LargeLettering.Font);
+        Korean.Letter(SmallLettering.Font);
+    }
+
+    /// <summary>
+    /// How many pixels across <paramref name="words"/> take in <paramref name="lettering"/>, on the grid of the
+    /// characters: a cell for each of the cartridge's characters, and as many as a character drawn wider needs.
+    /// </summary>
+    public static int WidthOf(string words, Lettering lettering)
+    {
+        LabelSettings settings = lettering == Lettering.Large ? LargeLettering : SmallLettering;
+        int width = 0;
+        foreach (char character in Shown(settings.Font, words))
+        {
+            width += character < 0x80 ? CellWidth
+                : Math.Max(1, (int)Math.Ceiling(settings.Font.GetCharSize(character, settings.FontSize).X / CellWidth)) * CellWidth;
+        }
+
+        return width;
+    }
+
     /// <summary>
     /// <paramref name="words"/> broken into lines of no more than <paramref name="most"/> characters, between words; a
     /// word longer than a line has a line to itself.
@@ -111,7 +135,7 @@ public static class OptionsMenuLook
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(words);
         Texture2D frame = session.Content.LoadTexture(data.Text("heading_frame"));
-        int frameWidth = words.Length * CellWidth + 2 * HeadingPadding;
+        int frameWidth = WidthOf(words, Lettering.Large) + 2 * HeadingPadding;
         var heading = new Control
         {
             Name = "Heading", MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -127,11 +151,17 @@ public static class OptionsMenuLook
         return heading;
     }
 
-    /// <summary>Words as <paramref name="font"/> can show them: in capitals, with a space for each character it has not.</summary>
+    /// <summary>
+    /// Words as <paramref name="font"/> can show them: in capitals, in Korean where the game is (<see cref="Korean"/>),
+    /// with a space for each character it has not.
+    /// </summary>
     private static string Shown(Font font, string words)
     {
         ArgumentNullException.ThrowIfNull(words);
-        return string.Concat(words.ToUpperInvariant().Select(character => character == ' ' || font.HasChar(character) ? character : ' '));
+        string capitals = words.ToUpperInvariant();
+        if (Korean.InUse)
+            capitals = Korean.MenuWordsOf(capitals);
+        return string.Concat(capitals.Select(character => character == ' ' || font.HasChar(character) ? character : ' '));
     }
 
     /// <summary>

@@ -459,7 +459,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>Brackets holding <paramref name="field"/> across, with their room, across.</summary>
     private int BracketedWidth(int field) => Bracket("open").GetWidth() + OpenRoom + field + CloseRoom + Bracket("close").GetWidth();
 
-    private static int WordsWidth(string words) => words.Length * OptionsMenuLook.CellWidth;
+    private static int WordsWidth(string words) => OptionsMenuLook.WidthOf(words, OptionsMenuLook.Lettering.Small);
 
     /// <summary>Words in the page's colour, without a shadow, the corner of their first cell at (<paramref name="x"/>, <paramref name="y"/>): by itself, the top of a row.</summary>
     private Label Words(string name, string words, int x, int y = 0) => OptionsMenuLook.Lettered(name, words, _letters, x, y);

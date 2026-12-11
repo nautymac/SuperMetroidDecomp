@@ -132,7 +132,7 @@ public static class PlayerSettings
     /// The LANGUAGE of the game's words (#4460), which the cartridge keeps with each file: the name of its file of words.
     /// English by default, as on a new file.
     /// </summary>
-    public static readonly ChoiceSetting Language = new("language", ["english", "japanese"]);
+    public static readonly ChoiceSetting Language = new("language", ["english", "japanese", Menus.Korean.Language]);
 
     /// <summary>AUTO RUN (#4290): Samus runs without the run held, as in the Game Boy Advance games. Off by default.</summary>
     public static readonly FlagSetting AutoRun = new("auto_run", fallback: false);

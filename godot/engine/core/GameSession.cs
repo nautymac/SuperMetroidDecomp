@@ -106,7 +106,7 @@ public sealed class GameSession
             string language = Definition.Language(this);
             if (_text is null || _textLanguage != language)
             {
-                _text = GameText.Read(Content.ReadData($"{Definition.TextFolder}/{language}.json"));
+                _text = GameText.Read(Definition.OwnText(language) ?? Content.ReadData($"{Definition.TextFolder}/{language}.json"));
                 _textLanguage = language;
             }
 

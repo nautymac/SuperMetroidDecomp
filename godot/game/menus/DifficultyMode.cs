@@ -130,7 +130,7 @@ public partial class DifficultyMode : GameMode
         string[] lines = Descriptions[_row];
         for (int at = 0; at < lines.Length; at++)
         {
-            int x = (OptionsMenuLook.ScreenWidth - lines[at].Length * OptionsMenuLook.CellWidth) / 2;
+            int x = (OptionsMenuLook.ScreenWidth - OptionsMenuLook.WidthOf(lines[at], OptionsMenuLook.Lettering.Small)) / 2;
             Label line = OptionsMenuLook.Words($"Description{at}", lines[at], OptionsMenuLook.Lettering.Small, x, DescriptionY + at * DescriptionStep);
             layer.AddChild(line);
             _description.Add(line);

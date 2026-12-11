@@ -121,7 +121,7 @@ public static class ItemMessages
                 string button = ButtonMapping.NameOf(session.Options, named, onController: Godot.Input.GetConnectedJoypads().Count > 0);
                 pieces.Add(WrittenPiece.Of(
                     OptionsMenuLook.Words("Button", button, OptionsMenuLook.Lettering.Small, 0, 0),
-                    new Godot.Vector2I(button.Length * OptionsMenuLook.CellWidth, OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small))));
+                    new Godot.Vector2I(OptionsMenuLook.WidthOf(button, OptionsMenuLook.Lettering.Small), OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small))));
             }
             at = close + 1;
         }

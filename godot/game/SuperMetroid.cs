@@ -73,6 +73,12 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>The game's words are in the language set (<see cref="Settings.PlayerSettings.Language"/>).</summary>
     public override string Language(GameSession session) => Settings.PlayerSettings.Language.In(session.Settings);
 
+    /// <summary>Korean's words are the game's own (<see cref="Menus.Korean"/>); every other language's are the assets'.</summary>
+    public override Engine.Content.DataNode? OwnText(string language) => language == Menus.Korean.Language ? Menus.Korean.Words() : null;
+
+    /// <summary>Every pixel font draws the characters its cartridge lettering lacks, Korean's among them, in Galmuri Mono 7.</summary>
+    static SuperMetroid() => Engine.Ui.PixelFont.Supplement = Menus.Korean.CellsFor;
+
     /// <summary>Play goes by the display unless it is held to the cartridge's (TAS SYNC, a demo, the opening).</summary>
     public override bool PlaysByDisplay(GameSession session) => !Settings.CartridgePlay.Holds(session);
 

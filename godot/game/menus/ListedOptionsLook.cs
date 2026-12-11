@@ -122,7 +122,7 @@ public sealed class ListedOptionsLook : IOptionsLook
 
     /// <summary>Small words centred across the standard screen, at <paramref name="y"/> down.</summary>
     private static Label Centred(string name, string words, int y) =>
-        OptionsMenuLook.Words(name, words, OptionsMenuLook.Lettering.Small, Math.Max(0, (OptionsMenuLook.ScreenWidth - words.Length * OptionsMenuLook.CellWidth) / 2), y);
+        OptionsMenuLook.Words(name, words, OptionsMenuLook.Lettering.Small, Math.Max(0, (OptionsMenuLook.ScreenWidth - OptionsMenuLook.WidthOf(words, OptionsMenuLook.Lettering.Small)) / 2), y);
 
     /// <summary>Adds a part of the page shown, which goes as another page is shown.</summary>
     private T Add<T>(T part)
