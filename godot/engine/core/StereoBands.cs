@@ -97,8 +97,12 @@ public sealed partial class StereoBands : Node
             return;
         }
 
-        foreach (Rid canvas in _screens.Keys)
-            RenderingServer.ViewportRemoveCanvas(RightPicture.GetViewportRid(), canvas);
+        foreach ((Rid canvas, CanvasLayer layer) in _screens)
+        {
+            if (IsInstanceValid(layer) && layer.IsInsideTree())
+                RenderingServer.ViewportRemoveCanvas(RightPicture.GetViewportRid(), canvas);
+        }
+
         _screens.Clear();
     }
 
@@ -173,9 +177,11 @@ public sealed partial class StereoBands : Node
         }
 
         Find(_picture);
-        foreach (Rid gone in _screens.Keys.Where(canvas => !seen.Contains(canvas)).ToList())
+        foreach ((Rid gone, CanvasLayer layer) in _screens.Where(screen => !seen.Contains(screen.Key)).ToList())
         {
-            RenderingServer.ViewportRemoveCanvas(right, gone);
+            // A screen that has left the tree has had its canvas freed, and every picture let go of it with it.
+            if (IsInstanceValid(layer) && layer.IsInsideTree())
+                RenderingServer.ViewportRemoveCanvas(right, gone);
             _screens.Remove(gone);
         }
     }
