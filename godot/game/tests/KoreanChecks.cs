@@ -25,6 +25,23 @@ public sealed class KoreanChecks
         Expect.True(Korean.CellsFor(new Vector2I(16, 16)) is null, "a 16-pixel-wide lettering is given 8-pixel cells");
     }
 
+    /// <summary>
+    /// The menus' large lettering draws Korean in Galmuri 14 at the 15 pixels it is drawn for, two cells across, with
+    /// strokes a pixel wide: not Galmuri Mono 7 doubled, whose strokes are two. A row with Korean in it stands on the
+    /// same baseline as a row without, and the values beside it.
+    /// </summary>
+    [Check]
+    public void TheLargeLetteringDrawsKoreanInGalmuri14AtItsOwnSize()
+    {
+        Expect.Equal(16, OptionsMenuLook.WidthOf("그", OptionsMenuLook.Lettering.Large));
+        var large = (FontFile)GD.Load<LabelSettings>("res://game/menus/lettering_large.tres").Font;
+        Expect.True(large.Fallbacks.OfType<FontFile>().Any(font => font.ResourcePath.EndsWith("Galmuri14.ttf", StringComparison.Ordinal) && font.FixedSize == 15),
+            "the large lettering draws Korean in another lettering");
+        var row = new TextParagraph();
+        row.AddString("그래픽 SBS", large, 16);
+        Expect.Equal(large.GetAscent(16), row.GetLineAscent(0));
+    }
+
     /// <summary>The Korean words name every word the assets' English words name, and nothing else.</summary>
     [Check]
     public void TheKoreanWordsNameWhatTheEnglishWordsName()

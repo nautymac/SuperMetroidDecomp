@@ -46,8 +46,8 @@ public static class OptionsMenuLook
     /// <summary>Both letterings draw the characters the cartridge's lack, Korean's among them, in Galmuri Mono 7.</summary>
     static OptionsMenuLook()
     {
-        Korean.Letter(LargeLettering.Font);
-        Korean.Letter(SmallLettering.Font);
+        Korean.Letter(LargeLettering.Font, LargeLettering.FontSize);
+        Korean.Letter(SmallLettering.Font, SmallLettering.FontSize);
     }
 
     /// <summary>
