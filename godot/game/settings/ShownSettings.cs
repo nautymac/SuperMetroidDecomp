@@ -78,6 +78,7 @@ public sealed class ShownSettings : ISessionService
         session.Light.Switch(Look.InDepth, PlayerSettings.InDepth(settings));
         session.Light.Darkness = PlayerSettings.DarknessShare(settings);
         Menus.Korean.InUse = PlayerSettings.Language.In(settings) == Menus.Korean.Language;
+        session.Stereo = PlayerSettings.StereoLookOf(settings);
         Input.IgnoreJoypadOnUnfocusedApplication = !PlayerSettings.BackgroundInput.In(settings);
         session.Options.Stick = PlayerSettings.StickReading(settings);
         string? sprite = PlayerSettings.Sprite.In(settings);

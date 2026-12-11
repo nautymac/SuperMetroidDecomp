@@ -11,6 +11,8 @@ namespace Engine.Core;
 public partial class GamePicture : SubViewport
 {
     private readonly PictureShown _shown;
+    private readonly StereoBands _bands;
+    private StereoLook _stereo;
     private bool _fitted;
 
     /// <summary>A picture not yet fitted to a window.</summary>
@@ -20,6 +22,25 @@ public partial class GamePicture : SubViewport
         CanvasItemDefaultTextureFilter = DefaultCanvasItemTextureFilter.Nearest;
         Size2DOverrideStretch = true;
         _shown = new PictureShown(this) { Name = "Shown" };
+        _bands = new StereoBands(this);
+        AddChild(_bands);
+    }
+
+    /// <summary>
+    /// How the picture is shown in stereo 3D: as one picture while it is off, or as each eye's picture drawn over the
+    /// bands of depth behind the room (<see cref="StereoBands"/>), laid out as it asks. The picture is then the left eye's.
+    /// </summary>
+    public StereoLook Stereo
+    {
+        get => _stereo;
+        set
+        {
+            if (value == _stereo)
+                return;
+            _stereo = value;
+            _bands.Switch(value.IsOn, value.Separation);
+            _shown.Restereo();
+        }
     }
 
     /// <summary>What the window shows of the picture, put in the window's own canvas by whatever shows the game.</summary>
@@ -80,6 +101,7 @@ public partial class GamePicture : SubViewport
     private sealed partial class PictureShown : Node2D
     {
         private readonly GamePicture _picture;
+        private readonly StereoCompose _compose = new();
         private readonly Action _filterLeaving;
         private PictureFilter? _filter;
         private Vector2I _size;
@@ -89,6 +111,25 @@ public partial class GamePicture : SubViewport
         {
             _picture = picture;
             _filterLeaving = LetFilterGo;
+            AddChild(_compose);
+        }
+
+        /// <summary>What the window is shown: the game's picture, or while it is shown in stereo the eyes' pictures made from it.</summary>
+        private Texture2D Picture => _picture.Stereo.IsOn ? _compose.GetTexture() : _picture.GetTexture();
+
+        /// <summary>Shows the picture in stereo as it is now asked, or as one picture.</summary>
+        public void Restereo()
+        {
+            Compose();
+            if (_scale > 0)
+                _filter?.Show(Picture, _size, _scale);
+            QueueRedraw();
+        }
+
+        /// <summary>Gives the eyes' picture the bands as the picture is now laid out.</summary>
+        private void Compose()
+        {
+            _compose.Show(_picture.GetTexture(), _picture._bands.RightPicture.GetTexture(), _picture.Size, _picture.Stereo);
         }
 
         public PictureFilter? Filter
@@ -110,7 +151,7 @@ public partial class GamePicture : SubViewport
                     AddChild(value);
                     value.TreeExiting += _filterLeaving;
                     if (_scale > 0)
-                        value.Show(_picture.GetTexture(), _size, _scale);
+                        value.Show(Picture, _size, _scale);
                 }
 
                 QueueRedraw();
@@ -127,14 +168,15 @@ public partial class GamePicture : SubViewport
         public void Fit(Vector2I size, int scale)
         {
             (_size, _scale) = (size, scale);
-            _filter?.Show(_picture.GetTexture(), size, scale);
+            Compose();
+            _filter?.Show(Picture, size, scale);
             QueueRedraw();
         }
 
         public override void _Draw()
         {
             if (_filter is null && _scale > 0)
-                DrawTextureRect(_picture.GetTexture(), new Rect2(Vector2.Zero, _size), tile: false);
+                DrawTextureRect(Picture, new Rect2(Vector2.Zero, _size), tile: false);
         }
     }
 }
